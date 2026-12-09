@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite | Food Delivery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <a class="logo" href="#home">Quick<span>Bite</span></a>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#menu">Menu</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a class="cart" href="#menu">🛒 Cart: <span id="cart-count">0</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-text">
+        <p class="tagline">GOOD FOOD, GOOD MOOD</p>
+        <h1>Your favorite food,<br><span>delivered fresh.</span></h1>
+        <p>Order delicious meals from the best local restaurants and enjoy them at home.</p>
+        <a class="button" href="#menu">Explore Menu →</a>
+      </div>
+      <div class="hero-image">
+        <span class="offer">20% OFF<br><small>First order</small></span>
+      </div>
+    </section>
+
+    <section class="section" id="categories">
+      <p class="tagline">WHAT ARE YOU CRAVING?</p>
+      <h2>Browse Categories</h2>
+      <div class="categories">
+        <button class="category active" data-category="All">🍽️ All Food</button>
+        <button class="category" data-category="Pizza">🍕 Pizza</button>
+        <button class="category" data-category="Burgers">🍔 Burgers</button>
+        <button class="category" data-category="Asian">🍜 Asian</button>
+        <button class="category" data-category="Desserts">🍰 Desserts</button>
+      </div>
+    </section>
+
+    <section class="section menu-section" id="menu">
+      <p class="tagline">MADE FRESH FOR YOU</p>
+      <h2>Popular Dishes</h2>
+      <input id="search" type="search" placeholder="Search dishes..." aria-label="Search dishes">
+      <div class="food-grid" id="food-grid"></div>
+      <p id="empty-message" hidden>No dishes found.</p>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <h2>Quick<span>Bite</span></h2>
+    <p>Good food makes every day better.</p>
+    <p>Contact: <a href="mailto:hello@quickbite.com">hello@quickbite.com</a></p>
+    <p>Phone: <a href="tel:+15550142200">+1 (555) 014-2200</a></p>
+    <p>Open every day: 10:00 AM – 10:00 PM</p>
+    <small>© 2025 QuickBite. Made for food lovers.</small>
+  </footer>
+
+  <script>
+    const dishes = [
+      {
+        name: "Classic Cheese Pizza",
+        category: "Pizza",
+        description: "Mozzarella, tomato sauce and fresh basil",
+        price: 12.99,
+        image: "photo-1574071318508-1cdbab80d002"
+      },
+      {
+        name: "Double Smash Burger",
+        category: "Burgers",
+        description: "Beef, cheddar cheese and house sauce",
+        price: 10.50,
+        image: "photo-1568901346375-23c9450c58cd"
+      },
+      {
+        name: "Spicy Ramen Bowl",
+        category: "Asian",
+        description: "Noodles, rich broth, egg and chili oil",
+        price: 13.25,
+        image: "photo-1569718212165-3a8278d5f624"
+      },
+      {
+        name: "Chocolate Lava Cake",
+        category: "Desserts",
+        description: "Warm chocolate cake with vanilla cream",
+        price: 7.25,
+        image: "photo-1606313564200-e75d5e30476c"
+      },
+      {
+        name: "Garden Veggie Pizza",
+        category: "Pizza",
+        description: "Roasted peppers, olives and feta cheese",
+        price: 11.75,
+        image: "photo-1513104890138-7c749659a591"
+      },
+      {
+        name: "Crispy Chicken Burger",
+        category: "Burgers",
+        description: "Crispy chicken, slaw and pickles",
+        price: 9.95,
+        image: "photo-1606755962773-d324e0a13086"
+      }
+    ];
+
+    const foodGrid = document.getElementById("food-grid");
+    const search = document.getElementById("search");
+    const emptyMessage = document.getElementById("empty-message");
+
+    let selectedCategory = "All";
+    let cartCount = 0;
+
+    function displayDishes() {
+      const searchText = search.value.toLowerCase();
+
+      const filteredDishes = dishes.filter(function(dish) {
+        const matchesCategory =
+          selectedCategory === "All" || dish.category === selectedCategory;
+
+        const matchesSearch =
+          dish.name.toLowerCase().includes(searchText) ||
+          dish.description.toLowerCase().includes(searchText);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      foodGrid.innerHTML = filteredDishes.map(function(dish) {
+        const imageUrl =
+          "https://images.unsplash.com/" + dish.image +
+          "?auto=format&fit=crop&w=700&q=80";
+
+        return `
+          <article class="food-card">
+            <img src="${imageUrl}" alt="${dish.name}">
+            <div class="food-info">
+              <p class="food-category">${dish.category}</p>
+              <h3>${dish.name}</h3>
+              <p>${dish.description}</p>
+              <div class="food-bottom">
+                <strong>$${dish.price.toFixed(2)}</strong>
+                <button class="add-button" type="button" aria-label="Add ${dish.name} to cart">+</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      emptyMessage.hidden = filteredDishes.length > 0;
+
+      document.querySelectorAll(".add-button").forEach(function(button) {
+        button.addEventListener("click", function() {
+          cartCount++;
+          document.getElementById("cart-count").textContent = cartCount;
+          button.textContent = "✓";
+        });
+      });
+    }
+
+    document.querySelectorAll(".category").forEach(function(button) {
+      button.addEventListener("click", function() {
+        document.querySelector(".category.active").classList.remove("active");
+        button.classList.add("active");
+        selectedCategory = button.dataset.category;
+        displayDishes();
+      });
+    });
+
+    search.addEventListener("input", displayDishes);
+    displayDishes();
+  </script>
+</body>
+</html>
